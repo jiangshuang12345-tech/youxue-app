@@ -1187,6 +1187,7 @@ let learningPlanEditMode = false;
 let smartSystemVersion = "legacy";
 let forcePlanSetupActive = false;
 let planCalendarCursor = new Date(2026, 10, 1);
+let planCalendarReturnPage = learningPlanPage;
 
 function shouldForceLearningPlanSetup() {
   // 原型默认模拟：已付费、已完成定级、已完成体验课、后台已开启学习计划。
@@ -1231,7 +1232,8 @@ function renderPlanCalendar() {
   summary.textContent = `本月 ${planCount} 个计划日`;
 }
 
-function openPlanCalendar() {
+function openPlanCalendar(returnPage = learningPlanPage) {
+  planCalendarReturnPage = returnPage;
   planCalendarCursor = new Date(2026, 10, 1);
   renderPlanCalendar();
   showPage(planCalendarPage, "#plan-calendar");
@@ -1277,8 +1279,11 @@ forcePlanStartButton.addEventListener("click", () => {
   closeForcePlanModal();
   openLearningPlan(true);
 });
-document.querySelector("#openPlanCalendar").addEventListener("click", openPlanCalendar);
-document.querySelector("#backFromPlanCalendar").addEventListener("click", () => showPage(learningPlanPage, "#learning-plan"));
+document.querySelector("#openPlanCalendar").addEventListener("click", () => openPlanCalendar(smartSystemPage));
+document.querySelector("#backFromPlanCalendar").addEventListener("click", () => {
+  const returnToSystem = planCalendarReturnPage === smartSystemPage;
+  showPage(planCalendarReturnPage, returnToSystem ? "#smart-system" : "#learning-plan");
+});
 document.querySelector("#planCalendarPrev").addEventListener("click", () => {
   planCalendarCursor = new Date(planCalendarCursor.getFullYear(), planCalendarCursor.getMonth() - 1, 1);
   renderPlanCalendar();
