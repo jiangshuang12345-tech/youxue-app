@@ -91,7 +91,10 @@ const courseSelectPage = document.querySelector("#courseSelectPage");
 const realWorldCoursesPage = document.querySelector("#realWorldCoursesPage");
 const expertCoursesPage = document.querySelector("#expertCoursesPage");
 const smartPage = document.querySelector("#smartPage");
+const forcePlanModal = document.querySelector("#forcePlanModal");
+const forcePlanStartButton = document.querySelector("#forcePlanStart");
 const learningPlanPage = document.querySelector("#learningPlanPage");
+const planCalendarPage = document.querySelector("#planCalendarPage");
 const extensionPage = document.querySelector("#extensionPage");
 const smartSystemPage = document.querySelector("#smartSystemPage");
 const smartSystemArtwork = document.querySelector(".smart-system-artwork");
@@ -123,7 +126,7 @@ const pageOnboarding = document.querySelector("#pageOnboarding");
 const pageOnboardingImage = document.querySelector("#pageOnboardingImage");
 const pageOnboardingNext = document.querySelector("#pageOnboardingNext");
 const pageOnboardingSkip = document.querySelector("#pageOnboardingSkip");
-const pages = [studyPage, courseSelectPage, realWorldCoursesPage, expertCoursesPage, homePage, profileEditPage, lessonsPage, lessonDetailsPage, ordersPage, orderDetailPage, smartPage, learningPlanPage, extensionPage, smartSystemPage, courseReportPage, vipPage];
+const pages = [studyPage, courseSelectPage, realWorldCoursesPage, expertCoursesPage, homePage, profileEditPage, lessonsPage, lessonDetailsPage, ordersPage, orderDetailPage, smartPage, learningPlanPage, planCalendarPage, extensionPage, smartSystemPage, courseReportPage, vipPage];
 let ledgerTab = "all";
 let incomeFilter = "all";
 let orderTab = "all";
@@ -610,6 +613,7 @@ function showPage(targetPage, hash) {
     heading?.focus({ preventScroll: true });
   }, 120);
   pageOnboardingTimer = window.setTimeout(() => maybeOpenPageOnboarding(targetPage), 180);
+  if (targetPage === smartPage) window.setTimeout(maybeOpenForcePlanModal, 320);
 }
 
 function openCourseReport() {
@@ -1173,13 +1177,65 @@ const learningPlanStatus = document.querySelector("#learningPlanStatus");
 const modifyLearningPlanButton = document.querySelector("#modifyLearningPlan");
 const cancelLearningPlanButton = document.querySelector("#cancelLearningPlan");
 const saveLearningPlanButton = document.querySelector("#saveLearningPlan");
-const initialLearningPlan = readStore("yx_learning_plan", { days: ["周一", "周三", "周五"], mode: "active" });
-let savedLearningPlanDays = [...(initialLearningPlan.days || ["周一", "周三", "周五"])];
-let savedLearningPlanMode = initialLearningPlan.mode === "paused" ? "paused" : "active";
+const initialLearningPlan = readStore("yx_learning_plan", null);
+let hasSavedLearningPlan = Boolean(initialLearningPlan?.days?.length === 3);
+let savedLearningPlanDays = [...(initialLearningPlan?.days || [])];
+let savedLearningPlanMode = initialLearningPlan?.mode === "paused" ? "paused" : "active";
 let selectedLearningPlanDays = new Set(savedLearningPlanDays);
 let learningPlanMode = savedLearningPlanMode;
 let learningPlanEditMode = false;
 let smartSystemVersion = "legacy";
+let forcePlanSetupActive = false;
+let planCalendarCursor = new Date(2026, 10, 1);
+
+function shouldForceLearningPlanSetup() {
+  // 原型默认模拟：已付费、已完成定级、已完成体验课、后台已开启学习计划。
+  return !hasSavedLearningPlan;
+}
+
+function maybeOpenForcePlanModal() {
+  if (smartPage.hidden || !shouldForceLearningPlanSetup()) return;
+  forcePlanSetupActive = true;
+  forcePlanModal.hidden = false;
+  forcePlanStartButton.focus({ preventScroll: true });
+}
+
+function closeForcePlanModal() {
+  forcePlanModal.hidden = true;
+}
+
+function renderPlanCalendar() {
+  const year = planCalendarCursor.getFullYear();
+  const month = planCalendarCursor.getMonth();
+  const monthLabel = document.querySelector("#planCalendarMonth");
+  const grid = document.querySelector("#planCalendarGrid");
+  const summary = document.querySelector("#planCalendarSummary");
+  monthLabel.textContent = `${year}年${month + 1}月`;
+  const firstDay = new Date(year, month, 1);
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+  const start = new Date(year, month, 1 - mondayOffset);
+  const plannedWeekdays = new Set(hasSavedLearningPlan ? savedLearningPlanDays : [...selectedLearningPlanDays]);
+  const weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  let planCount = 0;
+  grid.innerHTML = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const inMonth = date.getMonth() === month;
+    const hasPlan = inMonth && plannedWeekdays.has(weekdayNames[date.getDay()]);
+    const isToday = date.getFullYear() === 2026 && date.getMonth() === 10 && date.getDate() === 30;
+    if (hasPlan) planCount += 1;
+    const classes = ["plan-calendar-day", inMonth ? "" : "is-outside", hasPlan ? "has-plan" : "", isToday ? "is-today" : ""].filter(Boolean).join(" ");
+    const fullDate = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+    return `<div class="${classes}" role="gridcell" aria-label="${fullDate}${hasPlan ? "，计划上课日" : ""}${isToday ? "，今天" : ""}">${date.getDate()}</div>`;
+  }).join("");
+  summary.textContent = `本月 ${planCount} 个计划日`;
+}
+
+function openPlanCalendar() {
+  planCalendarCursor = new Date(2026, 10, 1);
+  renderPlanCalendar();
+  showPage(planCalendarPage, "#plan-calendar");
+}
 
 function renderLearningPlan() {
   learningPlanDays.forEach((button) => {
@@ -1206,12 +1262,31 @@ function resetLearningPlanDraft() {
   learningPlanMode = savedLearningPlanMode;
 }
 
-function openLearningPlan() {
-  learningPlanEditMode = false;
+function openLearningPlan(forceEdit = false) {
+  learningPlanEditMode = forceEdit || !hasSavedLearningPlan;
+  if (!hasSavedLearningPlan) {
+    savedLearningPlanDays = [];
+    savedLearningPlanMode = "active";
+  }
   resetLearningPlanDraft();
   renderLearningPlan();
   showPage(learningPlanPage, "#learning-plan");
 }
+
+forcePlanStartButton.addEventListener("click", () => {
+  closeForcePlanModal();
+  openLearningPlan(true);
+});
+document.querySelector("#openPlanCalendar").addEventListener("click", openPlanCalendar);
+document.querySelector("#backFromPlanCalendar").addEventListener("click", () => showPage(learningPlanPage, "#learning-plan"));
+document.querySelector("#planCalendarPrev").addEventListener("click", () => {
+  planCalendarCursor = new Date(planCalendarCursor.getFullYear(), planCalendarCursor.getMonth() - 1, 1);
+  renderPlanCalendar();
+});
+document.querySelector("#planCalendarNext").addEventListener("click", () => {
+  planCalendarCursor = new Date(planCalendarCursor.getFullYear(), planCalendarCursor.getMonth() + 1, 1);
+  renderPlanCalendar();
+});
 
 function setSmartSystemVersion(version) {
   smartSystemVersion = version === "planned" ? "planned" : "legacy";
@@ -1286,7 +1361,10 @@ function finishSmartSliderDrag(event) {
     if (slide?.dataset.smartSlide === "assessment") openCourseReport();
     if (slide?.dataset.smartSlide === "trial") showToast("正在进入体验课程…");
     if (slide?.dataset.smartSlide === "plan") openLearningPlan();
-    if (slide?.dataset.smartSlide === "system") showPage(smartSystemPage, "#smart-system");
+    if (slide?.dataset.smartSlide === "system") {
+      if (shouldForceLearningPlanSetup()) maybeOpenForcePlanModal();
+      else showPage(smartSystemPage, "#smart-system");
+    }
     return;
   }
   smartSliderPressedSlide = null;
@@ -1307,6 +1385,7 @@ smartCardSlider.querySelectorAll("[data-smart-slide]").forEach((slide) => slide.
   if (slide.dataset.smartSlide === "assessment") openCourseReport();
   else if (slide.dataset.smartSlide === "trial") showToast("正在进入体验课程…");
   else if (slide.dataset.smartSlide === "plan") openLearningPlan();
+  else if (shouldForceLearningPlanSetup()) maybeOpenForcePlanModal();
   else showPage(smartSystemPage, "#smart-system");
 }));
 document.querySelector("#backFromLearningPlan").addEventListener("click", () => {
@@ -1350,9 +1429,16 @@ saveLearningPlanButton.addEventListener("click", () => {
     showToast("请先选择3个上课时间");
     return;
   }
+  if (forcePlanSetupActive && learningPlanMode !== "active") {
+    showToast("首次设置学习计划时，请先选择开启");
+    return;
+  }
   savedLearningPlanDays = [...selectedLearningPlanDays];
   savedLearningPlanMode = learningPlanMode;
   writeStore("yx_learning_plan", { days: savedLearningPlanDays, mode: savedLearningPlanMode });
+  hasSavedLearningPlan = true;
+  forcePlanSetupActive = false;
+  closeForcePlanModal();
   learningPlanEditMode = false;
   renderLearningPlan();
   setSmartSystemVersion("planned");
@@ -1365,6 +1451,7 @@ document.querySelector(".smart-system-record").addEventListener("click", () => s
 document.querySelector(".smart-system-settings").addEventListener("click", () => showToast("设置功能保持不变"));
 document.querySelector(".smart-system-learn").addEventListener("click", () => showToast("正在进入 Unit 12 Lesson 12…"));
 renderLearningPlan();
+renderPlanCalendar();
 setSmartSystemVersion("legacy");
 document.querySelector(".extension-profile-entry").addEventListener("click", () => showPage(homePage, "#home"));
 document.querySelectorAll(".extension-course-zones button").forEach((button) => button.addEventListener("click", () => {
@@ -1617,7 +1704,7 @@ renderOrders();
 renderStudyCards();
 renderSmartLessons();
 
-const initialRoutes = { "#study": studyPage, "#courses": courseSelectPage, "#real-world-courses": realWorldCoursesPage, "#expert-courses": expertCoursesPage, "#lessons": lessonsPage, "#orders": ordersPage, "#smart": smartPage, "#learning-plan": learningPlanPage, "#extension": extensionPage, "#smart-system": smartSystemPage, "#course-report": courseReportPage, "#vip": vipPage, "#home": homePage, "#profile-edit": profileEditPage, "#fm-recent": document.querySelector("#fmRecentPage") };
+const initialRoutes = { "#study": studyPage, "#courses": courseSelectPage, "#real-world-courses": realWorldCoursesPage, "#expert-courses": expertCoursesPage, "#lessons": lessonsPage, "#orders": ordersPage, "#smart": smartPage, "#learning-plan": learningPlanPage, "#plan-calendar": planCalendarPage, "#extension": extensionPage, "#smart-system": smartSystemPage, "#course-report": courseReportPage, "#vip": vipPage, "#home": homePage, "#profile-edit": profileEditPage, "#fm-recent": document.querySelector("#fmRecentPage") };
 if (window.location.hash === "#validity") showLessonDetailTab("validity");
 else if (window.location.hash === "#ledger") showLessonDetailTab("ledger");
 else if (initialRoutes[window.location.hash]) showPage(initialRoutes[window.location.hash], window.location.hash);
@@ -1626,6 +1713,12 @@ else showPage(studyPage, "#study");
 window.resetPrototypeState = () => {
   writeStore("yx_rating_state", { status: "pending", dismissCount: 0, lastDismissed: 0 });
   writeStore("yx_feedback_history", []);
+  writeStore("yx_learning_plan", null);
+  hasSavedLearningPlan = false;
+  savedLearningPlanDays = [];
+  selectedLearningPlanDays = new Set();
+  savedLearningPlanMode = "active";
+  learningPlanMode = "active";
   smartLessonData.forEach((lesson, index) => { lesson.status = index === 0 ? "done" : index === 1 ? "ready" : "locked"; });
   renderSmartLessons();
   showToast("原型状态已重置");
