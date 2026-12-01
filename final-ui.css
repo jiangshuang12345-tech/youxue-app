@@ -1390,18 +1390,21 @@
 .smart-system-week-slider img { flex:0 0 100%; width:100%; height:100%; object-fit:fill; scroll-snap-align:start; scroll-snap-stop:always; user-select:none; pointer-events:none; }
 #smartSystemPage.is-planned .smart-system-artwork { display:none; }
 #smartSystemPage.is-planned .smart-system-week-slider { display:flex; }
+#smartSystemPage.is-planned::before { content:""; position:absolute; left:37.5%; top:13.6%; z-index:5; width:31.5%; height:7.2%; border-radius:24px; background:linear-gradient(90deg,#5dc5d5 0%,#5bc2d1 46%,#62bcae 100%); box-shadow:0 0 22px 18px rgba(91,194,203,.22); pointer-events:none; }
 .smart-version-switch { position:absolute; left:9%; top:4.2%; z-index:20; display:flex; width:13%; min-width:150px; height:7.4%; padding:4px; border-radius:999px; background:rgba(255,255,255,.9); box-shadow:0 6px 18px rgba(16,57,63,.18); }
 .smart-version-switch button { flex:1; padding:0; border:0; border-radius:999px; background:transparent; color:#55636a; font-size:clamp(12px,1.25vw,20px); font-weight:800; cursor:pointer; }
 .smart-version-switch button.is-active { background:#ff7624; color:#fff; }
 .smart-system-back { left:2.2%; top:5.2%; width:5.5%; height:11%; border-radius:50% !important; }
-.smart-system-plan-calendar { left:61.8%; top:13.2%; z-index:21 !important; display:none; align-items:center; justify-content:center; gap:9px; width:auto; min-width:12.5%; height:6.8%; padding:0 15px !important; border:2px solid rgba(255,255,255,.96) !important; border-radius:999px !important; color:#ff681f; background:rgba(255,255,255,.96) !important; box-shadow:0 7px 20px rgba(25,92,87,.2); font-size:clamp(12px,1.15vw,18px); font-weight:900; transition:transform .16s ease,box-shadow .16s ease; }
+.smart-system-plan-calendar { left:39.6%; top:2.7%; z-index:21 !important; display:none; align-items:center; justify-content:center; gap:11px; width:30.5%; height:9.7%; padding:0 22px !important; border:2px solid rgba(255,255,255,.88) !important; border-radius:999px !important; color:#2d3b3c; background:rgba(255,255,255,.94) !important; box-shadow:0 8px 22px rgba(25,92,87,.18),inset 0 1px 0 rgba(255,255,255,.9); font-size:clamp(12px,1.15vw,18px); font-weight:900; transition:transform .16s ease,box-shadow .16s ease; }
 .smart-system-plan-calendar:hover { transform:translateY(-2px); box-shadow:0 10px 25px rgba(25,92,87,.28); }
 .smart-system-plan-calendar:active { transform:scale(.97); }
 .smart-system-plan-calendar:focus-visible { outline:4px solid #ffe062; outline-offset:3px; }
-.smart-system-plan-calendar-icon { position:relative; display:block; width:19px; height:18px; border:2px solid #ff7624; border-radius:4px; }
+.smart-system-plan-calendar-icon { position:relative; display:block; flex:0 0 auto; width:18px; height:17px; border:2px solid #ff7624; border-radius:4px; }
 .smart-system-plan-calendar-icon::before { content:""; position:absolute; left:-2px; right:-2px; top:3px; border-top:2px solid #ff7624; }
 .smart-system-plan-calendar-icon::after { content:""; position:absolute; left:4px; top:-5px; width:7px; height:5px; border-left:2px solid #ff7624; border-right:2px solid #ff7624; }
-.smart-system-plan-calendar b { white-space:nowrap; }
+.smart-system-plan-date { color:#425052; font-size:clamp(13px,1.28vw,21px); font-weight:800; letter-spacing:.01em; white-space:nowrap; }
+.smart-system-plan-divider { display:block; flex:0 0 1px; width:1px; height:42%; background:#d9e1df; }
+.smart-system-plan-calendar b { color:#ff6d22; white-space:nowrap; }
 .smart-system-plan-calendar i { display:block; width:8px; height:8px; border-top:2px solid #ff7624; border-right:2px solid #ff7624; transform:rotate(45deg); }
 .smart-system-fm { left:78.3%; top:2.1%; width:7%; height:14.5%; border-radius:20px; }
 .smart-system-record { left:85.3%; top:2.1%; width:7%; height:14.5%; border-radius:20px; }
