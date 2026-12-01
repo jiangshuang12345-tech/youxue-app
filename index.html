@@ -453,6 +453,18 @@
         <div class="smart-zones">
           <button class="smart-hotspot smart-hotspot--contact" type="button" aria-label="联系班主任"></button>
         </div>
+        <div class="force-plan-modal" id="forcePlanModal" role="dialog" aria-modal="true" aria-labelledby="forcePlanTitle" aria-describedby="forcePlanDesc" hidden>
+          <div class="force-plan-backdrop" aria-hidden="true"></div>
+          <section class="force-plan-dialog">
+            <img class="force-plan-dino" src="assets/expert-dino-guide.png" alt="Dino 学习伙伴" draggable="false" />
+            <div class="force-plan-content">
+              <span class="force-plan-badge">完成最后一步</span>
+              <h2 id="forcePlanTitle">设置学习计划</h2>
+              <p id="forcePlanDesc">请先为孩子选择每周 3 个上课日，完成学习计划后即可查看系统课程。</p>
+              <button id="forcePlanStart" type="button">立即设置</button>
+            </div>
+          </section>
+        </div>
         <button class="nav-hotspot" data-tab="study" type="button" aria-label="优学中心"></button>
         <button class="nav-hotspot" data-tab="smart" type="button" aria-label="双师智学"></button>
         <button class="nav-hotspot" data-tab="extension" type="button" aria-label="拓展学习"></button>
@@ -463,6 +475,7 @@
         <h1 class="sr-only" id="learningPlanTitle">学习计划设置</h1>
         <img class="learning-plan-artwork" src="assets/learning-plan-settings-v2.webp" alt="学习计划设置页面" draggable="false" />
         <button class="learning-plan-back" id="backFromLearningPlan" type="button" aria-label="返回双师智学"></button>
+        <button class="learning-plan-calendar-entry" id="openPlanCalendar" type="button"><span aria-hidden="true">▣</span>全部计划</button>
         <div class="learning-plan-mode" role="group" aria-label="学习计划状态">
           <button type="button" data-plan-mode="active">开启</button>
           <button type="button" data-plan-mode="paused">暂停</button>
@@ -482,6 +495,24 @@
           <button class="learning-plan-action learning-plan-action--cancel" id="cancelLearningPlan" type="button" hidden>取消</button>
           <button class="learning-plan-action learning-plan-action--save" id="saveLearningPlan" type="button" hidden>保存计划</button>
         </div>
+      </main>
+
+      <main class="page page--plan-calendar" id="planCalendarPage" aria-labelledby="planCalendarTitle" hidden>
+        <header class="plan-calendar-header">
+          <button class="plan-calendar-back" id="backFromPlanCalendar" type="button" aria-label="返回学习计划"><span aria-hidden="true">‹</span></button>
+          <h1 id="planCalendarTitle">全部计划</h1>
+          <span class="plan-calendar-summary" id="planCalendarSummary"></span>
+        </header>
+        <section class="plan-calendar-card" aria-label="学习计划日历">
+          <div class="plan-calendar-toolbar">
+            <button id="planCalendarPrev" type="button" aria-label="上个月">‹</button>
+            <h2 id="planCalendarMonth">2026年11月</h2>
+            <button id="planCalendarNext" type="button" aria-label="下个月">›</button>
+          </div>
+          <div class="plan-calendar-weekdays" aria-hidden="true"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+          <div class="plan-calendar-grid" id="planCalendarGrid" role="grid" aria-label="月度学习计划"></div>
+          <div class="plan-calendar-legend"><span><i></i>计划上课日</span><span><b></b>今天</span></div>
+        </section>
       </main>
 
       <main class="page page--extension" id="extensionPage" aria-labelledby="extensionTitle" hidden>
