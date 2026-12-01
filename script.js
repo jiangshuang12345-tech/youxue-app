@@ -1188,13 +1188,19 @@ let smartSystemVersion = "legacy";
 let forcePlanSetupActive = false;
 let planCalendarCursor = new Date(2026, 10, 1);
 let planCalendarReturnPage = learningPlanPage;
-const smartSystemWeekDates = ["2026.11.02-2026.11.08", "2026.11.09-2026.11.15"];
+const smartSystemWeekStarts = ["2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"];
+const smartSystemWeekDates = ["2026.10.26-2026.11.01", "2026.11.02-2026.11.08", "2026.11.09-2026.11.15", "2026.11.16-2026.11.22", "2026.11.23-2026.11.29", "2026.11.30-2026.12.06"];
+const baseWeekSlides = [...smartSystemWeekSlider.querySelectorAll("img")];
+smartSystemWeekSlider.innerHTML = smartSystemWeekDates.map((range, index) => {
+  const src = index === 1 ? baseWeekSlides[0].src : baseWeekSlides[Math.min(1, baseWeekSlides.length - 1)].src;
+  return `<img src="${src}" alt="计划课程，${range.replace("-", "至")}" draggable="false" data-plan-week="${smartSystemWeekStarts[index]}" />`;
+}).join("");
 const smartSystemPlanDate = document.querySelector("#smartSystemPlanDate");
 
 function updateSmartSystemPlanDate(weekIndex = 0) {
   const safeIndex = Math.max(0, Math.min(smartSystemWeekDates.length - 1, weekIndex));
   smartSystemPlanDate.textContent = smartSystemWeekDates[safeIndex];
-  document.querySelector("#openPlanCalendar").setAttribute("aria-label", `${smartSystemWeekDates[safeIndex]}，查看全部学习计划`);
+  document.querySelector("#openPlanCalendar").setAttribute("aria-label", `${smartSystemWeekDates[safeIndex]}，查看全部日历`);
 }
 
 function shouldForceLearningPlanSetup() {
@@ -1235,9 +1241,40 @@ function renderPlanCalendar() {
     if (hasPlan) planCount += 1;
     const classes = ["plan-calendar-day", inMonth ? "" : "is-outside", hasPlan ? "has-plan" : "", isToday ? "is-today" : ""].filter(Boolean).join(" ");
     const fullDate = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
-    return `<div class="${classes}" role="gridcell" aria-label="${fullDate}${hasPlan ? "，计划上课日" : ""}${isToday ? "，今天" : ""}">${date.getDate()}</div>`;
+    const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    if (hasPlan) return `<button class="${classes}" type="button" role="gridcell" data-plan-date="${dateKey}" aria-label="${fullDate}，计划上课日${isToday ? "，今天" : ""}">${date.getDate()}</button>`;
+    return `<div class="${classes}" role="gridcell" aria-label="${fullDate}${isToday ? "，今天" : ""}">${date.getDate()}</div>`;
   }).join("");
   summary.textContent = `本月 ${planCount} 个计划日`;
+}
+
+function mondayKeyForDate(dateKey) {
+  const date = new Date(`${dateKey}T12:00:00`);
+  const offset = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - offset);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function openPlannedCourseAtDate(dateKey) {
+  const weekStart = mondayKeyForDate(dateKey);
+  const weekIndex = smartSystemWeekStarts.indexOf(weekStart);
+  if (weekIndex < 0) {
+    showToast("该计划日暂无课程安排");
+    return;
+  }
+  setSmartSystemVersion("planned");
+  showPage(smartSystemPage, "#smart-system");
+  requestAnimationFrame(() => {
+    const pageWidth = smartSystemWeekSlider.clientWidth || 1;
+    smartSystemWeekSlider.scrollTo({ left: weekIndex * pageWidth, behavior: "smooth" });
+    updateSmartSystemPlanDate(weekIndex);
+    smartSystemPage.dataset.focusPlanDate = dateKey;
+    smartSystemPage.classList.remove("is-calendar-located");
+    requestAnimationFrame(() => smartSystemPage.classList.add("is-calendar-located"));
+    window.setTimeout(() => smartSystemPage.classList.remove("is-calendar-located"), 1200);
+    const date = new Date(`${dateKey}T12:00:00`);
+    showToast(`已定位到${date.getMonth() + 1}月${date.getDate()}日课程`);
+  });
 }
 
 function openPlanCalendar(returnPage = learningPlanPage) {
@@ -1288,6 +1325,11 @@ forcePlanStartButton.addEventListener("click", () => {
   openLearningPlan(true);
 });
 document.querySelector("#openPlanCalendar").addEventListener("click", () => openPlanCalendar(smartSystemPage));
+document.querySelector("#planCalendarGrid").addEventListener("click", (event) => {
+  const planDay = event.target.closest("[data-plan-date]");
+  if (!planDay) return;
+  openPlannedCourseAtDate(planDay.dataset.planDate);
+});
 document.querySelector("#backFromPlanCalendar").addEventListener("click", () => {
   const returnToSystem = planCalendarReturnPage === smartSystemPage;
   showPage(planCalendarReturnPage, returnToSystem ? "#smart-system" : "#learning-plan");
@@ -1308,8 +1350,9 @@ function setSmartSystemVersion(version) {
   smartSystemArtwork.alt = "双师智学系统课程列表";
   smartSystemPage.classList.toggle("is-planned", isPlanned);
   if (isPlanned) {
-    smartSystemWeekSlider.scrollTo({ left: 0, behavior: "instant" });
-    updateSmartSystemPlanDate(0);
+    const defaultWeekIndex = 1;
+    smartSystemWeekSlider.scrollTo({ left: defaultWeekIndex * (smartSystemWeekSlider.clientWidth || 1), behavior: "instant" });
+    updateSmartSystemPlanDate(defaultWeekIndex);
   }
   document.querySelectorAll("[data-system-version]").forEach((button) => {
     const active = button.dataset.systemVersion === smartSystemVersion;
