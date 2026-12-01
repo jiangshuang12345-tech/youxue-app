@@ -13,7 +13,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="final-ui.css?v=130" />
+    <link rel="stylesheet" href="final-ui.css?v=131" />
   </head>
   <body>
     <div class="device-stage">
@@ -475,7 +475,6 @@
         <h1 class="sr-only" id="learningPlanTitle">学习计划设置</h1>
         <img class="learning-plan-artwork" src="assets/learning-plan-settings-v2.webp" alt="学习计划设置页面" draggable="false" />
         <button class="learning-plan-back" id="backFromLearningPlan" type="button" aria-label="返回双师智学"></button>
-        <button class="learning-plan-calendar-entry" id="openPlanCalendar" type="button"><span aria-hidden="true">▣</span>全部计划</button>
         <div class="learning-plan-mode" role="group" aria-label="学习计划状态">
           <button type="button" data-plan-mode="active">开启</button>
           <button type="button" data-plan-mode="paused">暂停</button>
@@ -542,6 +541,11 @@
           <button type="button" data-system-version="planned" aria-pressed="false">计划版</button>
         </div>
         <button class="smart-system-back" id="backFromSmartSystem" type="button" aria-label="返回双师智学"></button>
+        <button class="smart-system-plan-calendar" id="openPlanCalendar" type="button" aria-label="查看全部学习计划">
+          <span class="smart-system-plan-calendar-icon" aria-hidden="true"></span>
+          <b>全部计划</b>
+          <i aria-hidden="true"></i>
+        </button>
         <button class="smart-system-fm" id="openFmFromSmartSystem" type="button" aria-label="进入FM"></button>
         <button class="smart-system-record" type="button" aria-label="查看学习记录"></button>
         <button class="smart-system-settings" type="button" aria-label="打开设置"></button>
