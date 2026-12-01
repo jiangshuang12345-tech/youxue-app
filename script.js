@@ -1188,6 +1188,14 @@ let smartSystemVersion = "legacy";
 let forcePlanSetupActive = false;
 let planCalendarCursor = new Date(2026, 10, 1);
 let planCalendarReturnPage = learningPlanPage;
+const smartSystemWeekDates = ["2026.11.02-2026.11.08", "2026.11.09-2026.11.15"];
+const smartSystemPlanDate = document.querySelector("#smartSystemPlanDate");
+
+function updateSmartSystemPlanDate(weekIndex = 0) {
+  const safeIndex = Math.max(0, Math.min(smartSystemWeekDates.length - 1, weekIndex));
+  smartSystemPlanDate.textContent = smartSystemWeekDates[safeIndex];
+  document.querySelector("#openPlanCalendar").setAttribute("aria-label", `${smartSystemWeekDates[safeIndex]}，查看全部学习计划`);
+}
 
 function shouldForceLearningPlanSetup() {
   // 原型默认模拟：已付费、已完成定级、已完成体验课、后台已开启学习计划。
@@ -1299,7 +1307,10 @@ function setSmartSystemVersion(version) {
   smartSystemArtwork.src = "assets/smart-system-course.webp";
   smartSystemArtwork.alt = "双师智学系统课程列表";
   smartSystemPage.classList.toggle("is-planned", isPlanned);
-  if (isPlanned) smartSystemWeekSlider.scrollTo({ left: 0, behavior: "instant" });
+  if (isPlanned) {
+    smartSystemWeekSlider.scrollTo({ left: 0, behavior: "instant" });
+    updateSmartSystemPlanDate(0);
+  }
   document.querySelectorAll("[data-system-version]").forEach((button) => {
     const active = button.dataset.systemVersion === smartSystemVersion;
     button.classList.toggle("is-active", active);
@@ -1327,10 +1338,15 @@ function finishSystemWeekSwipe(event) {
   const targetWeek = Math.round(smartSystemWeekSlider.scrollLeft / pageWidth);
   smartSystemWeekSlider.classList.remove("is-dragging");
   smartSystemWeekSlider.scrollTo({ left: targetWeek * pageWidth, behavior: "smooth" });
+  updateSmartSystemPlanDate(targetWeek);
   systemWeekPointerId = null;
 }
 smartSystemWeekSlider.addEventListener("pointerup", finishSystemWeekSwipe);
 smartSystemWeekSlider.addEventListener("pointercancel", finishSystemWeekSwipe);
+smartSystemWeekSlider.addEventListener("scroll", () => {
+  const pageWidth = smartSystemWeekSlider.clientWidth || 1;
+  updateSmartSystemPlanDate(Math.round(smartSystemWeekSlider.scrollLeft / pageWidth));
+}, { passive: true });
 
 const smartCardSlider = document.querySelector(".smart-card-slider");
 let smartSliderPointerId = null;
