@@ -1434,3 +1434,13 @@
 .page-onboarding-hotspot:focus,.page-onboarding-hotspot:focus-visible { outline:0; box-shadow:none; }
 .page-onboarding-next { left:var(--guide-next-left,65%); top:var(--guide-next-top,51%); width:var(--guide-next-width,13%); height:var(--guide-next-height,13%); }
 .page-onboarding-skip { left:var(--guide-skip-left,78%); top:var(--guide-skip-top,51%); width:var(--guide-skip-width,12%); height:var(--guide-skip-height,13%); }
+
+
+/* 全部日历：计划日可点击并联动定位课程 */
+button.plan-calendar-day { appearance:none; padding:0; border:0; font:inherit; cursor:pointer; transition:transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+button.plan-calendar-day:hover { transform:translateY(-2px); background:#fff3ec; box-shadow:0 5px 14px rgba(255,109,34,.18); }
+button.plan-calendar-day:active { transform:scale(.92); }
+button.plan-calendar-day:focus-visible { outline:3px solid #ff8a4d; outline-offset:2px; }
+button.plan-calendar-day.is-today:hover { background:linear-gradient(180deg,#ff7f3d,#ff4d10); }
+.page--smart-system.is-calendar-located::after { content:""; position:absolute; z-index:26; left:37.4%; top:22.6%; width:25.3%; height:57%; pointer-events:none; border:4px solid rgba(255,112,35,.92); border-radius:30px; box-shadow:0 0 0 7px rgba(255,255,255,.5),0 12px 34px rgba(255,100,30,.3); animation:calendarCourseLocate 1.15s ease both; }
+@keyframes calendarCourseLocate { 0%{opacity:0;transform:scale(.96)} 22%,72%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.015)} }
