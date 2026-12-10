@@ -536,9 +536,21 @@
           <img src="assets/smart-system-planned-v2.webp?v=2" alt="本周计划课程，2026年11月2日至11月8日" draggable="false" />
           <img src="assets/smart-system-planned-next.webp?v=1" alt="下一周计划课程，2026年11月9日至11月15日" draggable="false" />
         </div>
+        <section class="fixed-consumption-view" id="fixedConsumptionView" aria-label="固定课消课程列表">
+          <div class="fixed-consumption-meta">
+            <span class="fixed-consumption-badge">固定课消</span>
+            <strong>已解锁 LC01–LC04</strong>
+            <span>下次扣课时：12月14日 周一</span>
+          </div>
+          <div class="fixed-course-carousel" id="fixedCourseCarousel" aria-label="固定课消课程卡片，可左右滑动">
+            <div class="fixed-course-track" id="fixedCourseTrack"></div>
+          </div>
+          <div class="fixed-anchor-tip" id="fixedAnchorTip" aria-live="polite"></div>
+        </section>
         <div class="smart-version-switch" role="group" aria-label="课程列表版本">
           <button type="button" data-system-version="legacy" aria-pressed="true">原版</button>
           <button type="button" data-system-version="planned" aria-pressed="false">计划版</button>
+          <button type="button" data-system-version="fixed" aria-pressed="false">固定课消</button>
         </div>
         <button class="smart-system-back" id="backFromSmartSystem" type="button" aria-label="返回双师智学"></button>
         <button class="smart-system-plan-calendar" id="openPlanCalendar" type="button" aria-label="查看全部日历">
@@ -548,10 +560,37 @@
           <b>全部日历</b>
           <i aria-hidden="true"></i>
         </button>
+        <button class="fixed-course-directory-entry" id="openFixedCourseDirectory" type="button" aria-label="打开课程进度目录">
+          <span aria-hidden="true"></span><b>课程进度</b><i aria-hidden="true"></i>
+        </button>
         <button class="smart-system-fm" id="openFmFromSmartSystem" type="button" aria-label="进入FM"></button>
         <button class="smart-system-record" type="button" aria-label="查看学习记录"></button>
         <button class="smart-system-settings" type="button" aria-label="打开设置"></button>
         <button class="smart-system-learn" type="button" aria-label="进入当前系统课程"></button>
+        <div class="fixed-course-directory" id="fixedCourseDirectory" role="dialog" aria-modal="true" aria-labelledby="fixedDirectoryTitle" hidden>
+          <button class="fixed-directory-backdrop" type="button" aria-label="关闭课程进度目录"></button>
+          <aside class="fixed-directory-panel">
+            <header>
+              <div><span>固定课消</span><h2 id="fixedDirectoryTitle">课程进度</h2></div>
+              <button id="closeFixedCourseDirectory" type="button" aria-label="关闭">×</button>
+            </header>
+            <section class="fixed-deduction-summary" aria-label="课时扣除概览">
+              <div><small>已解锁</small><strong>4 / 12 LC</strong></div>
+              <div><small>下次扣课时</small><strong>12月14日 周一</strong></div>
+              <p><b>适用条件</b> 新课包用户，且订单创建于功能上线后</p>
+              <details class="fixed-deduction-rule">
+                <summary>查看扣课时与解锁规则</summary>
+                <ol>
+                  <li>首课进行满 5 分钟，扣除 1 个 LC 课时并解锁 1 个 LC</li>
+                  <li>首课在周一至周四：下一周周一进行第二次扣课</li>
+                  <li>首课在周五至周日：下一周周三进行第二次扣课</li>
+                  <li>此后每周一扣除下一个 LC 课时并解锁对应课程</li>
+                </ol>
+              </details>
+            </section>
+            <div class="fixed-directory-list" id="fixedDirectoryList"></div>
+          </aside>
+        </div>
       </main>
 
       <main class="page page--course-report" id="courseReportPage" aria-label="课程报告" hidden>

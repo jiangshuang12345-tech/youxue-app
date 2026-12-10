@@ -1344,22 +1344,133 @@ document.querySelector("#planCalendarNext").addEventListener("click", () => {
 });
 
 function setSmartSystemVersion(version) {
-  smartSystemVersion = version === "planned" ? "planned" : "legacy";
+  smartSystemVersion = ["planned", "fixed"].includes(version) ? version : "legacy";
   const isPlanned = smartSystemVersion === "planned";
+  const isFixed = smartSystemVersion === "fixed";
   smartSystemArtwork.src = "assets/smart-system-course.webp";
   smartSystemArtwork.alt = "双师智学系统课程列表";
   smartSystemPage.classList.toggle("is-planned", isPlanned);
+  smartSystemPage.classList.toggle("is-fixed", isFixed);
   if (isPlanned) {
     const defaultWeekIndex = 1;
     smartSystemWeekSlider.scrollTo({ left: defaultWeekIndex * (smartSystemWeekSlider.clientWidth || 1), behavior: "instant" });
     updateSmartSystemPlanDate(defaultWeekIndex);
   }
+  if (isFixed) requestAnimationFrame(() => focusFixedCourse(resolveFixedAnchor(), false));
   document.querySelectorAll("[data-system-version]").forEach((button) => {
     const active = button.dataset.systemVersion === smartSystemVersion;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
 }
+
+const fixedCourseTrack = document.querySelector("#fixedCourseTrack");
+const fixedCourseCarousel = document.querySelector("#fixedCourseCarousel");
+const fixedDirectory = document.querySelector("#fixedCourseDirectory");
+const fixedDirectoryList = document.querySelector("#fixedDirectoryList");
+const fixedAnchorTip = document.querySelector("#fixedAnchorTip");
+const fixedLessonStatuses = Array.from({ length: 12 }, (_, lcIndex) => Array.from({ length: 5 }, (_, lessonIndex) => {
+  const lc = lcIndex + 1;
+  const lesson = lessonIndex + 1;
+  if (lc === 1 && lesson <= 2) return "completed";
+  if ((lc === 1 && lesson === 3) || (lc === 2 && lesson === 2) || (lc === 3 && lesson === 1)) return "ongoing";
+  if (lc <= 4) return "pending";
+  return "locked";
+}));
+const fixedActivityOrder = { "1-3": 1, "2-2": 2, "3-1": 3 };
+const fixedConsumptionLaunchAt = new Date("2026-12-01T00:00:00+08:00");
+const fixedConsumptionPackageIds = new Set(["YX_FIXED_2026"]);
+
+function isFixedConsumptionEligible({ packageId, orderedAt }) {
+  return fixedConsumptionPackageIds.has(packageId) && new Date(orderedAt) >= fixedConsumptionLaunchAt;
+}
+function nextWeekdayInFollowingWeek(firstClassAt, targetWeekday) {
+  const date = new Date(firstClassAt);
+  const currentDay = date.getDay() || 7;
+  const daysUntilFollowingMonday = 8 - currentDay;
+  date.setDate(date.getDate() + daysUntilFollowingMonday + targetWeekday - 1);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+function getFixedConsumptionSchedule(firstClassAt) {
+  const firstClass = new Date(firstClassAt);
+  const firstDeductionAt = new Date(firstClass.getTime() + 5 * 60 * 1000);
+  const weekday = firstClass.getDay() || 7;
+  const secondDeductionAt = nextWeekdayInFollowingWeek(firstClass, weekday <= 4 ? 1 : 3);
+  return { firstDeductionAt, secondDeductionAt, recurringWeekday: 1 };
+}
+
+function fixedCourseId(lc, lesson) { return `${lc}-${lesson}`; }
+function fixedStatusLabel(status) { return ({ completed: "已完成", ongoing: "进行中", pending: "待开始", locked: "未解锁" })[status]; }
+function resolveFixedAnchor() {
+  const all = fixedLessonStatuses.flatMap((lessons, lcIndex) => lessons.map((status, lessonIndex) => ({ lc: lcIndex + 1, lesson: lessonIndex + 1, status })));
+  const ongoing = all.filter((item) => item.status === "ongoing").sort((a, b) => fixedActivityOrder[fixedCourseId(b.lc, b.lesson)] - fixedActivityOrder[fixedCourseId(a.lc, a.lesson)]);
+  if (ongoing.length) return ongoing[0];
+  return all.find((item) => item.status === "pending") || all.at(-1);
+}
+function renderFixedCourses() {
+  fixedCourseTrack.innerHTML = fixedLessonStatuses.flatMap((lessons, lcIndex) => lessons.map((status, lessonIndex) => {
+    const lc = lcIndex + 1;
+    const lesson = lessonIndex + 1;
+    const progress = status === "completed" ? 100 : status === "ongoing" ? 46 : 0;
+    const action = status === "completed" ? "查看报告" : status === "ongoing" ? "继续学习" : status === "pending" ? "开始学习" : "尚未解锁";
+    return `<article class="fixed-course-card ${status === "locked" ? "is-locked" : ""}" data-fixed-course="${lc}-${lesson}" data-status="${status}">
+      <div class="fixed-course-head"><div class="fixed-course-avatar">🦕</div><div class="fixed-course-title"><small>主修智学体系 · LC ${String(lc).padStart(2,"0")}</small><h3>LC ${String(lc).padStart(2,"0")} · Lesson ${lesson}</h3></div><span class="fixed-course-status" data-status="${status}">${fixedStatusLabel(status)}</span></div>
+      <div class="fixed-course-body"><div class="fixed-course-progress"><span>学习进度</span><div class="fixed-course-progress-track"><i style="width:${progress}%"></i></div><b>${progress}%</b></div>
+      <div class="fixed-stage-row"><span class="${progress > 0 ? "is-done" : ""}"><i>▶</i>预习视频</span><span class="${progress >= 20 ? "is-done" : ""}"><i>●</i>练口语</span><span class="${status === "ongoing" ? "is-current" : progress >= 60 ? "is-done" : ""}"><i>W</i>学单词</span><span><i>▤</i>课后巩固</span><span><i>•••</i>课后指导</span><span><i>▣</i>学习报告</span></div>
+      <button class="fixed-course-action" type="button" ${status === "locked" ? "disabled" : ""}>${action}</button></div></article>`;
+  })).join("");
+}
+function renderFixedDirectory() {
+  const anchor = resolveFixedAnchor();
+  fixedDirectoryList.innerHTML = fixedLessonStatuses.map((lessons, lcIndex) => {
+    const lc = lcIndex + 1;
+    const locked = lessons.every((status) => status === "locked");
+    const completed = lessons.filter((status) => status === "completed").length;
+    const isOpen = lc === anchor.lc;
+    return `<section class="fixed-lc-group ${locked ? "is-locked" : ""} ${isOpen ? "is-open" : ""}" data-fixed-lc="${lc}">
+      <button class="fixed-lc-toggle" type="button" aria-expanded="${isOpen}"><b>LC${String(lc).padStart(2,"0")}</b><span><strong>${locked ? "未解锁" : completed === 5 ? "已完成" : "学习中"}</strong><small>${locked ? "等待后续扣课时解锁" : `${completed}/5 Lesson 已完成`}</small></span><i>›</i></button>
+      <div class="fixed-lesson-list">${lessons.map((status, lessonIndex) => `<button class="fixed-lesson-item ${lc === anchor.lc && lessonIndex + 1 === anchor.lesson ? "is-anchor" : ""}" type="button" data-fixed-target="${lc}-${lessonIndex + 1}" data-status="${status}" ${status === "locked" ? "disabled" : ""}><span>Lesson ${lessonIndex + 1}</span><em>${fixedStatusLabel(status)}</em></button>`).join("")}</div>
+    </section>`;
+  }).join("");
+}
+function focusFixedCourse(item, smooth = true) {
+  if (!item) return;
+  const id = fixedCourseId(item.lc, item.lesson);
+  const target = fixedCourseTrack.querySelector(`[data-fixed-course="${id}"]`);
+  if (!target) return;
+  fixedCourseTrack.querySelectorAll(".fixed-course-card").forEach((card) => card.classList.toggle("is-anchor", card === target));
+  target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "center", block: "nearest" });
+  const reason = item.status === "ongoing" ? "最近一节进行中课程" : item.status === "pending" ? "第一节待开始课程" : "最后一节课程";
+  fixedAnchorTip.textContent = `已定位：${reason} · LC${String(item.lc).padStart(2,"0")} Lesson ${item.lesson}`;
+}
+renderFixedCourses();
+renderFixedDirectory();
+document.querySelector("#openFixedCourseDirectory").addEventListener("click", () => { renderFixedDirectory(); fixedDirectory.hidden = false; });
+document.querySelector("#closeFixedCourseDirectory").addEventListener("click", () => { fixedDirectory.hidden = true; });
+fixedDirectory.querySelector(".fixed-directory-backdrop").addEventListener("click", () => { fixedDirectory.hidden = true; });
+fixedDirectoryList.addEventListener("click", (event) => {
+  const toggle = event.target.closest(".fixed-lc-toggle");
+  if (toggle) {
+    const group = toggle.closest(".fixed-lc-group");
+    group.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(group.classList.contains("is-open")));
+    return;
+  }
+  const lesson = event.target.closest("[data-fixed-target]");
+  if (!lesson || lesson.disabled) return;
+  const [lc, lessonNo] = lesson.dataset.fixedTarget.split("-").map(Number);
+  focusFixedCourse({ lc, lesson: lessonNo, status: fixedLessonStatuses[lc - 1][lessonNo - 1] });
+  fixedDirectory.hidden = true;
+});
+fixedCourseTrack.addEventListener("click", (event) => {
+  const action = event.target.closest(".fixed-course-action");
+  if (!action || action.disabled) return;
+  const card = action.closest(".fixed-course-card");
+  const [lc, lesson] = card.dataset.fixedCourse.split("-");
+  showToast(`${action.textContent}：LC${lc.padStart(2,"0")} Lesson ${lesson}`);
+});
+window.fixedConsumptionPrototype = { isFixedConsumptionEligible, getFixedConsumptionSchedule, resolveFixedAnchor };
 
 let systemWeekPointerId = null;
 let systemWeekStartX = 0;
