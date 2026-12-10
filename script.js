@@ -1363,6 +1363,7 @@ function setSmartSystemVersion(version) {
     button.setAttribute("aria-pressed", String(active));
   });
 }
+document.querySelectorAll("[data-system-version]").forEach((button) => button.addEventListener("click", () => setSmartSystemVersion(button.dataset.systemVersion)));
 
 const fixedCourseTrack = document.querySelector("#fixedCourseTrack");
 const fixedCourseCarousel = document.querySelector("#fixedCourseCarousel");
@@ -1620,7 +1621,6 @@ saveLearningPlanButton.addEventListener("click", () => {
   showToast(savedLearningPlanMode === "active" ? "学习计划已保存并开启" : "学习计划已保存，当前为暂停状态");
 });
 document.querySelector("#backFromSmartSystem").addEventListener("click", () => showPage(smartPage, "#smart"));
-document.querySelectorAll("[data-system-version]").forEach((button) => button.addEventListener("click", () => setSmartSystemVersion(button.dataset.systemVersion)));
 document.querySelector("#openFmFromSmartSystem").addEventListener("click", () => document.querySelector("#openFm")?.click());
 document.querySelector(".smart-system-record").addEventListener("click", () => showToast("学习记录功能保持不变"));
 document.querySelector(".smart-system-settings").addEventListener("click", () => showToast("设置功能保持不变"));
