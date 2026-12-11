@@ -1413,13 +1413,11 @@ function renderFixedCourses() {
   fixedCourseTrack.innerHTML = fixedLessonStatuses.flatMap((lessons, lcIndex) => lessons.map((status, lessonIndex) => {
     const lc = lcIndex + 1;
     const lesson = lessonIndex + 1;
-    const progress = status === "completed" ? 100 : status === "ongoing" ? 46 : 0;
     const action = status === "completed" ? "查看报告" : status === "ongoing" ? "继续学习" : status === "pending" ? "开始学习" : "尚未解锁";
     return `<article class="fixed-course-card ${status === "locked" ? "is-locked" : ""}" data-fixed-course="${lc}-${lesson}" data-status="${status}">
-      <div class="fixed-course-head"><div class="fixed-course-avatar">🦕</div><div class="fixed-course-title"><small>主修智学体系 · LC ${String(lc).padStart(2,"0")}</small><h3>LC ${String(lc).padStart(2,"0")} · Lesson ${lesson}</h3></div><span class="fixed-course-status" data-status="${status}">${fixedStatusLabel(status)}</span></div>
-      <div class="fixed-course-body"><div class="fixed-course-progress"><span>学习进度</span><div class="fixed-course-progress-track"><i style="width:${progress}%"></i></div><b>${progress}%</b></div>
-      <div class="fixed-stage-row"><span class="${progress > 0 ? "is-done" : ""}"><i>▶</i>预习视频</span><span class="${progress >= 20 ? "is-done" : ""}"><i>●</i>练口语</span><span class="${status === "ongoing" ? "is-current" : progress >= 60 ? "is-done" : ""}"><i>W</i>学单词</span><span><i>▤</i>课后巩固</span><span><i>•••</i>课后指导</span><span><i>▣</i>学习报告</span></div>
-      <button class="fixed-course-action" type="button" ${status === "locked" ? "disabled" : ""}>${action}</button></div></article>`;
+      <span class="sr-only">LC ${String(lc).padStart(2,"0")} Lesson ${lesson}，${fixedStatusLabel(status)}</span>
+      <button class="fixed-course-action" type="button" aria-label="${action}：LC ${String(lc).padStart(2,"0")} Lesson ${lesson}" ${status === "locked" ? "disabled" : ""}></button>
+    </article>`;
   })).join("");
 }
 function renderFixedDirectory() {

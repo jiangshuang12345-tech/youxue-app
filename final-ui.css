@@ -1420,16 +1420,17 @@
 .fixed-consumption-view { position:absolute; inset:0; z-index:2; display:none; overflow:hidden; background:linear-gradient(180deg,rgba(68,195,219,.22),rgba(27,117,95,.28)),url("assets/smart-system-course.webp") center/100% 100% no-repeat; }
 .fixed-consumption-view::before { content:""; position:absolute; left:0; right:0; top:21%; bottom:0; background:rgba(242,255,247,.32); backdrop-filter:blur(22px); border-top:1px solid rgba(255,255,255,.35); }
 #smartSystemPage.is-fixed .fixed-consumption-view { display:block; }
-.fixed-consumption-meta { position:absolute; left:35.5%; top:13.2%; z-index:3; display:flex; align-items:center; gap:14px; padding:9px 18px; border:1px solid rgba(255,255,255,.72); border-radius:999px; color:#31545a; background:rgba(255,255,255,.82); box-shadow:0 8px 24px rgba(22,88,76,.16); font-size:clamp(11px,1.05vw,17px); }
+.fixed-consumption-meta { position:absolute; left:50%; top:13.2%; z-index:3; display:flex; align-items:center; gap:14px; padding:9px 20px; border:1px solid rgba(255,255,255,.72); border-radius:999px; color:#31545a; background:rgba(255,255,255,.82); box-shadow:0 8px 24px rgba(22,88,76,.16); font-size:clamp(11px,1.05vw,17px); transform:translateX(-50%); }
 .fixed-consumption-meta strong { color:#173c45; }
-.fixed-consumption-badge { padding:6px 12px; border-radius:999px; color:#fff; background:#ff7624; font-weight:900; }
 .fixed-course-carousel { position:absolute; left:0; right:0; top:23%; bottom:10%; z-index:3; overflow-x:auto; overflow-y:hidden; padding:1.6% 0 2%; scroll-snap-type:x mandatory; scroll-padding-inline:36%; scrollbar-width:none; cursor:grab; }
 .fixed-course-carousel::-webkit-scrollbar { display:none; }
-.fixed-course-track { display:flex; align-items:stretch; gap:2.2%; width:max-content; height:100%; padding:0 39vw; }
-.fixed-course-card { position:relative; flex:0 0 min(43vw,700px); overflow:hidden; border:4px solid rgba(255,255,255,.9); border-radius:38px; background:#fff; box-shadow:0 20px 45px rgba(30,77,67,.22); scroll-snap-align:center; transition:transform .2s ease,opacity .2s ease,box-shadow .2s ease; }
+.fixed-course-track { display:flex; align-items:center; gap:2.2%; width:max-content; height:100%; padding:0 39vw; }
+.fixed-course-card { position:relative; flex:0 0 min(43vw,700px); aspect-ratio:703/458; overflow:hidden; border:0; border-radius:38px; background-image:url("assets/smart-system-course.webp"); background-repeat:no-repeat; background-size:231% 164%; background-position:50% 57%; box-shadow:0 20px 45px rgba(30,77,67,.22); scroll-snap-align:center; transition:transform .2s ease,opacity .2s ease,box-shadow .2s ease; }
 .fixed-course-card:not(.is-anchor) { transform:scale(.91); opacity:.82; }
 .fixed-course-card.is-anchor { box-shadow:0 24px 60px rgba(16,76,69,.35),0 0 0 5px rgba(255,130,45,.2); }
 .fixed-course-card.is-locked { filter:saturate(.25); }
+.fixed-course-card .fixed-course-action { position:absolute; inset:0; width:100%; min-width:0; height:100%; margin:0; padding:0; border:0; border-radius:38px; background:transparent; box-shadow:none; font-size:0; cursor:pointer; }
+.fixed-course-card .fixed-course-action:disabled { cursor:not-allowed; }
 .fixed-course-head { position:relative; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:18px; height:39%; padding:3.8% 4%; color:#fff; background:linear-gradient(135deg,#ff9a3d,#ff7429); }
 .fixed-course-head::after { content:"A B C"; position:absolute; right:4%; bottom:-8%; color:rgba(255,255,255,.16); font-size:64px; font-weight:900; transform:rotate(-7deg); }
 .fixed-course-avatar { display:grid; place-items:center; width:88px; aspect-ratio:1; border:4px solid rgba(255,255,255,.8); border-radius:25px; background:linear-gradient(160deg,#fff9dc,#d7efff); font-size:50px; }
