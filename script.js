@@ -1370,15 +1370,16 @@ const fixedCourseCarousel = document.querySelector("#fixedCourseCarousel");
 const fixedDirectory = document.querySelector("#fixedCourseDirectory");
 const fixedDirectoryList = document.querySelector("#fixedDirectoryList");
 const fixedAnchorTip = document.querySelector("#fixedAnchorTip");
-const fixedLessonStatuses = Array.from({ length: 12 }, (_, lcIndex) => Array.from({ length: 5 }, (_, lessonIndex) => {
+const fixedLessonStatuses = Array.from({ length: 20 }, (_, lcIndex) => Array.from({ length: 5 }, (_, lessonIndex) => {
   const lc = lcIndex + 1;
   const lesson = lessonIndex + 1;
-  if (lc === 1 && lesson <= 2) return "completed";
-  if ((lc === 1 && lesson === 3) || (lc === 2 && lesson === 2) || (lc === 3 && lesson === 1)) return "ongoing";
-  if (lc <= 4) return "pending";
+  if (lc < 13) return "completed";
+  if (lc === 13 && lesson <= 3) return "completed";
+  if ((lc === 13 && lesson === 4) || (lc === 14 && lesson === 1)) return "ongoing";
+  if (lc <= 14) return "pending";
   return "locked";
 }));
-const fixedActivityOrder = { "1-3": 1, "2-2": 2, "3-1": 3 };
+const fixedActivityOrder = { "13-4": 1, "14-1": 2 };
 const fixedConsumptionLaunchAt = new Date("2026-12-01T00:00:00+08:00");
 const fixedConsumptionPackageIds = new Set(["YX_FIXED_2026"]);
 
@@ -1422,26 +1423,39 @@ function renderFixedCourses() {
 }
 function renderFixedDirectory() {
   const anchor = resolveFixedAnchor();
-  fixedDirectoryList.innerHTML = fixedLessonStatuses.map((lessons, lcIndex) => {
-    const lc = lcIndex + 1;
-    const locked = lessons.every((status) => status === "locked");
-    const completed = lessons.filter((status) => status === "completed").length;
-    const isOpen = lc === anchor.lc;
-    return `<section class="fixed-lc-group ${locked ? "is-locked" : ""} ${isOpen ? "is-open" : ""}" data-fixed-lc="${lc}">
-      <button class="fixed-lc-toggle" type="button" aria-expanded="${isOpen}"><b>LC${String(lc).padStart(2,"0")}</b><span><strong>${locked ? "未解锁" : completed === 5 ? "已完成" : "学习中"}</strong><small>${locked ? "等待后续扣课时解锁" : `${completed}/5 Lesson 已完成`}</small></span><i>›</i></button>
-      <div class="fixed-lesson-list">${lessons.map((status, lessonIndex) => `<button class="fixed-lesson-item ${lc === anchor.lc && lessonIndex + 1 === anchor.lesson ? "is-anchor" : ""}" type="button" data-fixed-target="${lc}-${lessonIndex + 1}" data-status="${status}" ${status === "locked" ? "disabled" : ""}><span>Lesson ${lessonIndex + 1}</span><em>${fixedStatusLabel(status)}</em></button>`).join("")}</div>
+  const units = Array.from({ length: 10 }, (_, unitIndex) => {
+    const unit = unitIndex + 1;
+    const lcStart = unitIndex * 2;
+    const lcRows = fixedLessonStatuses.slice(lcStart, lcStart + 2);
+    const locked = lcRows.every((lessons) => lessons.every((status) => status === "locked"));
+    const isCurrentUnit = unit === Math.ceil(anchor.lc / 2);
+    const unlockedLc = lcRows.filter((lessons) => lessons.some((status) => status !== "locked")).length;
+    const lessonCount = lcRows.flat().filter((status) => status !== "locked").length;
+    const lcMarkup = lcRows.map((lessons, offset) => {
+      const lc = lcStart + offset + 1;
+      const lcLocked = lessons.every((status) => status === "locked");
+      const completed = lessons.filter((status) => status === "completed").length;
+      const isOpen = lc === anchor.lc;
+      return `<section class="fixed-lc-group ${lcLocked ? "is-locked" : ""} ${isOpen ? "is-open" : ""}" data-fixed-lc="${lc}">
+        <button class="fixed-lc-toggle" type="button" aria-expanded="${isOpen}"><b>LC${String(lc).padStart(2,"0")}</b><span><strong>${lcLocked ? "未解锁" : completed === 5 ? "已完成" : "已解锁"}</strong><small>${lcLocked ? "等待扣课时解锁" : `${completed}/5 Lesson 已完成`}</small></span><i>›</i></button>
+        <div class="fixed-lesson-list">${lessons.map((status, lessonIndex) => `<button class="fixed-lesson-item ${lc === anchor.lc && lessonIndex + 1 === anchor.lesson ? "is-anchor" : ""}" type="button" data-fixed-target="${lc}-${lessonIndex + 1}" data-status="${status}" ${status === "locked" ? "disabled" : ""}><span>Lesson ${lessonIndex + 1}</span><em>${fixedStatusLabel(status)}</em></button>`).join("")}</div>
+      </section>`;
+    }).join("");
+    return `<section class="fixed-unit-group ${locked ? "is-locked" : ""} ${isCurrentUnit ? "is-open is-current" : ""}" data-fixed-unit="${unit}">
+      <button class="fixed-unit-toggle" type="button" aria-expanded="${isCurrentUnit}"><span><b>Unit ${unit}</b><small>LC${String(lcStart + 1).padStart(2,"0")}–LC${String(lcStart + 2).padStart(2,"0")}</small></span><strong>${locked ? "未解锁" : `${unlockedLc}/2 LC · ${lessonCount}/10 Lesson`}</strong><i>›</i></button>
+      <div class="fixed-unit-content">${lcMarkup}</div>
     </section>`;
   }).join("");
+  fixedDirectoryList.innerHTML = `<section class="fixed-level-group"><div class="fixed-level-heading"><span><b>Level 1</b><small>10 Unit · 20 LC · 100 Lesson</small></span><strong>已解锁 70%</strong></div>${units}</section>`;
 }
 function focusFixedCourse(item, smooth = true) {
   if (!item) return;
   const id = fixedCourseId(item.lc, item.lesson);
   const target = fixedCourseTrack.querySelector(`[data-fixed-course="${id}"]`);
-  if (!target) return;
-  fixedCourseTrack.querySelectorAll(".fixed-course-card").forEach((card) => card.classList.toggle("is-anchor", card === target));
-  target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "center", block: "nearest" });
-  const reason = item.status === "ongoing" ? "最近一节进行中课程" : item.status === "pending" ? "第一节待开始课程" : "最后一节课程";
-  fixedAnchorTip.textContent = `已定位：${reason} · LC${String(item.lc).padStart(2,"0")} Lesson ${item.lesson}`;
+  if (target) {
+    fixedCourseTrack.querySelectorAll(".fixed-course-card").forEach((card) => card.classList.toggle("is-anchor", card === target));
+    target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "center", block: "nearest" });
+  }
 }
 renderFixedCourses();
 renderFixedDirectory();
@@ -1449,6 +1463,13 @@ document.querySelector("#openFixedCourseDirectory").addEventListener("click", ()
 document.querySelector("#closeFixedCourseDirectory").addEventListener("click", () => { fixedDirectory.hidden = true; });
 fixedDirectory.querySelector(".fixed-directory-backdrop").addEventListener("click", () => { fixedDirectory.hidden = true; });
 fixedDirectoryList.addEventListener("click", (event) => {
+  const unitToggle = event.target.closest(".fixed-unit-toggle");
+  if (unitToggle) {
+    const group = unitToggle.closest(".fixed-unit-group");
+    group.classList.toggle("is-open");
+    unitToggle.setAttribute("aria-expanded", String(group.classList.contains("is-open")));
+    return;
+  }
   const toggle = event.target.closest(".fixed-lc-toggle");
   if (toggle) {
     const group = toggle.closest(".fixed-lc-group");
