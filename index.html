@@ -13,7 +13,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="final-ui.css?v=136" />
+    <link rel="stylesheet" href="final-ui.css?v=137" />
   </head>
   <body>
     <div class="device-stage">
@@ -570,25 +570,31 @@
               <div><span>固定课消</span><h2 id="fixedDirectoryTitle">课程进度</h2></div>
               <button id="closeFixedCourseDirectory" type="button" aria-label="关闭">×</button>
             </header>
-            <section class="fixed-deduction-summary" aria-label="课时扣除概览">
-              <div class="fixed-progress-heading"><span><small>当前课程</small><strong>Level 1 · Unit 7</strong></span><em>70%</em></div>
-              <div class="fixed-progress-track" aria-label="Level 1 已解锁进度 70%"><i style="width:70%"></i></div>
-              <div class="fixed-progress-metrics">
-                <span><small>已解锁 Unit</small><strong>7 / 10</strong></span>
-                <span><small>已解锁 LC</small><strong>14 / 20</strong></span>
-                <span><small>可学习 Lesson</small><strong>70 / 100</strong></span>
+            <section class="fixed-deduction-summary is-collapsed" id="fixedProgressSummary" aria-label="课时扣除概览">
+              <button class="fixed-progress-summary-toggle" id="toggleFixedProgressSummary" type="button" aria-expanded="false">
+                <span><small>当前课程</small><strong>Level 1 · Unit 7</strong></span>
+                <span class="fixed-progress-summary-value"><em>70%</em><small>已解锁</small></span>
+                <i aria-hidden="true">⌄</i>
+              </button>
+              <div class="fixed-progress-summary-body">
+                <div class="fixed-progress-track" aria-label="Level 1 已解锁进度 70%"><i style="width:70%"></i></div>
+                <div class="fixed-progress-metrics">
+                  <span><small>已解锁 Unit</small><strong>7 / 10</strong></span>
+                  <span><small>已解锁 LC</small><strong>14 / 20</strong></span>
+                  <span><small>可学习 Lesson</small><strong>70 / 100</strong></span>
+                </div>
+                <div class="fixed-next-deduction"><span>已解锁至 <b>Unit 7 · LC14 · Lesson 5</b></span><span>下次扣课时 <b>12月14日 周一</b></span></div>
+                <p><b>适用条件</b> 新课包用户，且订单创建于功能上线后</p>
+                <details class="fixed-deduction-rule">
+                  <summary>查看扣课时与解锁规则</summary>
+                  <ol>
+                    <li>首课进行满 5 分钟，扣除 1 个 LC 课时并解锁 1 个 LC</li>
+                    <li>首课在周一至周四：下一周周一进行第二次扣课</li>
+                    <li>首课在周五至周日：下一周周三进行第二次扣课</li>
+                    <li>此后每周一扣除下一个 LC 课时并解锁对应课程</li>
+                  </ol>
+                </details>
               </div>
-              <div class="fixed-next-deduction"><span>已解锁至 <b>Unit 7 · LC14 · Lesson 5</b></span><span>下次扣课时 <b>12月14日 周一</b></span></div>
-              <p><b>适用条件</b> 新课包用户，且订单创建于功能上线后</p>
-              <details class="fixed-deduction-rule">
-                <summary>查看扣课时与解锁规则</summary>
-                <ol>
-                  <li>首课进行满 5 分钟，扣除 1 个 LC 课时并解锁 1 个 LC</li>
-                  <li>首课在周一至周四：下一周周一进行第二次扣课</li>
-                  <li>首课在周五至周日：下一周周三进行第二次扣课</li>
-                  <li>此后每周一扣除下一个 LC 课时并解锁对应课程</li>
-                </ol>
-              </details>
             </section>
             <div class="fixed-directory-list" id="fixedDirectoryList"></div>
           </aside>
@@ -833,7 +839,7 @@
       <p class="device-caption"><span></span> iPhone · 横屏交互原型</p>
     </div>
 
-    <script src="script.js?v=46"></script>
+    <script src="script.js?v=47"></script>
     <script src="fm.js?v=14"></script>
     <script src="expert-guide.js?v=3"></script>
     <script src="course-plaza-guide.js?v=4"></script>
