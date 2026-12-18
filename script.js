@@ -1548,7 +1548,15 @@ const smartCardSlider = document.querySelector(".smart-card-slider");
 if (!learningPlanEnabled) {
   smartCardSlider.prepend(smartCardSlider.querySelector('[data-smart-slide="system"]'));
   smartCardSlider.setAttribute("aria-label", "双师智学课程卡片");
-  smartCardSlider.querySelector(".smart-card-group > img").alt = "定级测评、体验课程";
+  const group = smartCardSlider.querySelector(".smart-card-group");
+  const strip = group.querySelector("img");
+  const trial = group.querySelector('[data-smart-slide="trial"]');
+  const assessment = group.querySelector('[data-smart-slide="assessment"]');
+  // 复用同一张拼图，让卡片、点击区域和键盘焦点顺序一致。
+  strip.alt = "";
+  group.prepend(trial);
+  trial.append(strip);
+  assessment.append(strip.cloneNode());
 }
 let smartSliderPointerId = null;
 let smartSliderStartX = 0;
