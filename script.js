@@ -1177,6 +1177,7 @@ const learningPlanStatus = document.querySelector("#learningPlanStatus");
 const modifyLearningPlanButton = document.querySelector("#modifyLearningPlan");
 const cancelLearningPlanButton = document.querySelector("#cancelLearningPlan");
 const saveLearningPlanButton = document.querySelector("#saveLearningPlan");
+const learningPlanEnabled = document.documentElement.dataset.learningPlan !== "off";
 const initialLearningPlan = readStore("yx_learning_plan", null);
 let hasSavedLearningPlan = Boolean(initialLearningPlan?.days?.length === 3);
 let savedLearningPlanDays = [...(initialLearningPlan?.days || [])];
@@ -1205,7 +1206,7 @@ function updateSmartSystemPlanDate(weekIndex = 0) {
 
 function shouldForceLearningPlanSetup() {
   // 原型默认模拟：已付费、已完成定级、已完成体验课、后台已开启学习计划。
-  return !hasSavedLearningPlan;
+  return learningPlanEnabled && !hasSavedLearningPlan;
 }
 
 function maybeOpenForcePlanModal() {
@@ -1344,6 +1345,7 @@ document.querySelector("#planCalendarNext").addEventListener("click", () => {
 });
 
 function setSmartSystemVersion(version) {
+  if (!learningPlanEnabled && version === "planned") version = "legacy";
   smartSystemVersion = ["planned", "fixed"].includes(version) ? version : "legacy";
   const isPlanned = smartSystemVersion === "planned";
   const isFixed = smartSystemVersion === "fixed";
@@ -1543,6 +1545,11 @@ smartSystemWeekSlider.addEventListener("scroll", () => {
 }, { passive: true });
 
 const smartCardSlider = document.querySelector(".smart-card-slider");
+if (!learningPlanEnabled) {
+  smartCardSlider.prepend(smartCardSlider.querySelector('[data-smart-slide="system"]'));
+  smartCardSlider.setAttribute("aria-label", "双师智学课程卡片");
+  smartCardSlider.querySelector(".smart-card-group > img").alt = "定级测评、体验课程";
+}
 let smartSliderPointerId = null;
 let smartSliderStartX = 0;
 let smartSliderStartScroll = 0;
@@ -1919,7 +1926,8 @@ renderStudyCards();
 renderSmartLessons();
 
 const initialRoutes = { "#study": studyPage, "#courses": courseSelectPage, "#real-world-courses": realWorldCoursesPage, "#expert-courses": expertCoursesPage, "#lessons": lessonsPage, "#orders": ordersPage, "#smart": smartPage, "#learning-plan": learningPlanPage, "#plan-calendar": planCalendarPage, "#extension": extensionPage, "#smart-system": smartSystemPage, "#course-report": courseReportPage, "#vip": vipPage, "#home": homePage, "#profile-edit": profileEditPage, "#fm-recent": document.querySelector("#fmRecentPage") };
-if (window.location.hash === "#validity") showLessonDetailTab("validity");
+if (!learningPlanEnabled && ["#learning-plan", "#plan-calendar"].includes(window.location.hash)) showPage(smartPage, "#smart");
+else if (window.location.hash === "#validity") showLessonDetailTab("validity");
 else if (window.location.hash === "#ledger") showLessonDetailTab("ledger");
 else if (initialRoutes[window.location.hash]) showPage(initialRoutes[window.location.hash], window.location.hash);
 else showPage(studyPage, "#study");
