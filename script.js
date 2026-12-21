@@ -1381,6 +1381,8 @@ const fixedLessonStatuses = Array.from({ length: 20 }, (_, lcIndex) => Array.fro
   if (lc <= 14) return "pending";
   return "locked";
 }));
+// 原型示例：只有本期扣课失败的 LC 显示课时不足，后续 LC 仍等待扣课。
+const fixedInsufficientCredit = { level: 1, lc: 15 };
 const fixedActivityOrder = { "13-4": 1, "14-1": 2 };
 const fixedConsumptionLaunchAt = new Date("2026-12-01T00:00:00+08:00");
 const fixedConsumptionPackageIds = new Set(["YX_FIXED_2026"]);
@@ -1436,10 +1438,13 @@ function renderFixedDirectory() {
     const lcMarkup = lcRows.map((lessons, offset) => {
       const lc = lcStart + offset + 1;
       const lcLocked = lessons.every((status) => status === "locked");
+      const insufficient = lcLocked && level === fixedInsufficientCredit.level && lc === fixedInsufficientCredit.lc;
       const completed = lessons.filter((status) => status === "completed").length;
       const isOpen = level === 1 && lc === anchor.lc;
-      return `<section class="fixed-lc-group ${lcLocked ? "is-locked" : ""} ${isOpen ? "is-open" : ""}" data-fixed-lc="${lc}">
-        <button class="fixed-lc-toggle" type="button" aria-expanded="${isOpen}"><b>LC${String(lc).padStart(2,"0")}</b><span><strong>${lcLocked ? "未解锁" : completed === 5 ? "已完成" : "已解锁"}</strong><small>${lcLocked ? "等待扣课时解锁" : `${completed}/5 Lesson 已完成`}</small></span><i>›</i></button>
+      const label = insufficient ? "课时不足，暂未解锁新课程" : lcLocked ? "未解锁" : completed === 5 ? "已完成" : "已解锁";
+      const detail = insufficient ? "补足课时并扣课成功后解锁" : lcLocked ? "等待扣课时解锁" : `${completed}/5 Lesson 已完成`;
+      return `<section class="fixed-lc-group ${lcLocked ? "is-locked" : ""} ${insufficient ? "is-insufficient" : ""} ${isOpen ? "is-open" : ""}" data-fixed-lc="${lc}">
+        <button class="fixed-lc-toggle" type="button" aria-expanded="${isOpen}"><b>LC${String(lc).padStart(2,"0")}</b><span><strong>${label}</strong><small>${detail}</small></span><i>›</i></button>
         <div class="fixed-lesson-list">${lessons.map((status, lessonIndex) => `<button class="fixed-lesson-item ${level === 1 && lc === anchor.lc && lessonIndex + 1 === anchor.lesson ? "is-anchor" : ""}" type="button" data-fixed-target="${level}-${lc}-${lessonIndex + 1}" data-status="${status}" ${status === "locked" ? "disabled" : ""}><span>Lesson ${lessonIndex + 1}</span><em>${fixedStatusLabel(status)}</em></button>`).join("")}</div>
       </section>`;
     }).join("");
@@ -1939,6 +1944,18 @@ else if (window.location.hash === "#validity") showLessonDetailTab("validity");
 else if (window.location.hash === "#ledger") showLessonDetailTab("ledger");
 else if (initialRoutes[window.location.hash]) showPage(initialRoutes[window.location.hash], window.location.hash);
 else showPage(studyPage, "#study");
+
+// 仅演示链接直接展开异常所在的 Unit，不改变正常进入时的定位。
+if (location.hash === "#smart-system" && new URLSearchParams(location.search).get("preview") === "insufficient") {
+  setSmartSystemVersion("fixed");
+  document.querySelector("#openFixedCourseDirectory").click();
+  const row = fixedDirectoryList.querySelector(".fixed-lc-group.is-insufficient");
+  const unit = row?.closest(".fixed-unit-group");
+  if (unit) {
+    if (!unit.classList.contains("is-open")) unit.querySelector(".fixed-unit-toggle").click();
+    requestAnimationFrame(() => unit.scrollIntoView({ block: "start", behavior: "instant" }));
+  }
+}
 
 window.resetPrototypeState = () => {
   writeStore("yx_rating_state", { status: "pending", dismissCount: 0, lastDismissed: 0 });

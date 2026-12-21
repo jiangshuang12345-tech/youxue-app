@@ -1552,6 +1552,11 @@
 .fixed-lc-toggle i { color:#ff7624; font-style:normal; font-size:20px; transition:transform .18s ease; }
 .fixed-lc-group.is-open .fixed-lc-toggle i { transform:rotate(90deg); }
 .fixed-lc-group.is-locked .fixed-lc-toggle > b { background:#b8c0c1; }
+.fixed-lc-group.is-insufficient { border-color:#f7cfac; }
+.fixed-lc-group.is-insufficient .fixed-lc-toggle { background:#fff8f1 !important; }
+.fixed-lc-group.is-insufficient .fixed-lc-toggle > b { background:#ffe5cb; color:#a5470b; }
+.fixed-lc-group.is-insufficient .fixed-lc-toggle strong { color:#af430a; line-height:1.35; }
+.fixed-lc-group.is-insufficient .fixed-lc-toggle small { color:#816452; }
 .fixed-lesson-list { display:none; padding:0 12px 12px; }
 .fixed-lc-group.is-open .fixed-lesson-list { display:grid; gap:7px; }
 .fixed-lesson-item { position:static !important; display:grid; grid-template-columns:1fr auto; align-items:center; width:100%; padding:9px 12px !important; border:1px solid #eef2f0 !important; border-radius:11px !important; color:#45585b; background:#f8fbfa !important; text-align:left; cursor:pointer; }
