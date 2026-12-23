@@ -1372,7 +1372,13 @@ const fixedCourseCarousel = document.querySelector("#fixedCourseCarousel");
 const fixedDirectory = document.querySelector("#fixedCourseDirectory");
 const fixedDirectoryList = document.querySelector("#fixedDirectoryList");
 const fixedAnchorTip = document.querySelector("#fixedAnchorTip");
-const fixedLessonStatuses = Array.from({ length: 20 }, (_, lcIndex) => Array.from({ length: 5 }, (_, lessonIndex) => {
+const fixedLCsPerLevel = 20;
+const fixedLessonsPerLC = 5;
+// 展示序号跨 LC、Unit 和 Level 连续；定位和学习状态仍使用 LC 内课序。
+function fixedLessonNumber(level, lc, lesson) {
+  return ((level - 1) * fixedLCsPerLevel + lc - 1) * fixedLessonsPerLC + lesson;
+}
+const fixedLessonStatuses = Array.from({ length: fixedLCsPerLevel }, (_, lcIndex) => Array.from({ length: fixedLessonsPerLC }, (_, lessonIndex) => {
   const lc = lcIndex + 1;
   const lesson = lessonIndex + 1;
   if (lc < 13) return "completed";
@@ -1420,8 +1426,8 @@ function renderFixedCourses() {
     const lesson = lessonIndex + 1;
     const action = status === "completed" ? "查看报告" : status === "ongoing" ? "继续学习" : status === "pending" ? "开始学习" : "尚未解锁";
     return `<article class="fixed-course-card ${status === "locked" ? "is-locked" : ""}" data-fixed-course="${lc}-${lesson}" data-status="${status}">
-      <span class="sr-only">LC ${String(lc).padStart(2,"0")} Lesson ${lesson}，${fixedStatusLabel(status)}</span>
-      <button class="fixed-course-action" type="button" aria-label="${action}：LC ${String(lc).padStart(2,"0")} Lesson ${lesson}" ${status === "locked" ? "disabled" : ""}></button>
+      <span class="sr-only">LC ${String(lc).padStart(2,"0")} Lesson ${fixedLessonNumber(1, lc, lesson)}，${fixedStatusLabel(status)}</span>
+      <button class="fixed-course-action" type="button" aria-label="${action}：LC ${String(lc).padStart(2,"0")} Lesson ${fixedLessonNumber(1, lc, lesson)}" ${status === "locked" ? "disabled" : ""}></button>
     </article>`;
   })).join("");
 }
@@ -1445,7 +1451,7 @@ function renderFixedDirectory() {
       const detail = insufficient ? "补足课时并扣课成功后解锁" : lcLocked ? "等待扣课时解锁" : `${completed}/5 Lesson 已完成`;
       return `<section class="fixed-lc-group ${lcLocked ? "is-locked" : ""} ${insufficient ? "is-insufficient" : ""} ${isOpen ? "is-open" : ""}" data-fixed-lc="${lc}">
         <button class="fixed-lc-toggle" type="button" aria-expanded="${isOpen}"><b>LC${String(lc).padStart(2,"0")}</b><span><strong>${label}</strong><small>${detail}</small></span><i>›</i></button>
-        <div class="fixed-lesson-list">${lessons.map((status, lessonIndex) => `<button class="fixed-lesson-item ${level === 1 && lc === anchor.lc && lessonIndex + 1 === anchor.lesson ? "is-anchor" : ""}" type="button" data-fixed-target="${level}-${lc}-${lessonIndex + 1}" data-status="${status}" ${status === "locked" ? "disabled" : ""}><span>Lesson ${lessonIndex + 1}</span><em>${fixedStatusLabel(status)}</em></button>`).join("")}</div>
+        <div class="fixed-lesson-list">${lessons.map((status, lessonIndex) => `<button class="fixed-lesson-item ${level === 1 && lc === anchor.lc && lessonIndex + 1 === anchor.lesson ? "is-anchor" : ""}" type="button" data-fixed-target="${level}-${lc}-${lessonIndex + 1}" data-status="${status}" ${status === "locked" ? "disabled" : ""}><span>Lesson ${fixedLessonNumber(level, lc, lessonIndex + 1)}</span><em>${fixedStatusLabel(status)}</em></button>`).join("")}</div>
       </section>`;
     }).join("");
     return `<section class="fixed-unit-group ${locked ? "is-locked" : ""} ${isCurrentUnit ? "is-open is-current" : ""}" data-fixed-unit="${unit}">
@@ -1453,7 +1459,7 @@ function renderFixedDirectory() {
       <div class="fixed-unit-content">${lcMarkup}</div>
     </section>`;
   }).join("");
-  const lockedStatuses = Array.from({ length: 20 }, () => Array(5).fill("locked"));
+  const lockedStatuses = Array.from({ length: fixedLCsPerLevel }, () => Array(fixedLessonsPerLC).fill("locked"));
   const levels = Array.from({ length: 7 }, (_, index) => index === 0
     ? { level: 1, status: "学习中", progress: 70, statuses: fixedLessonStatuses, open: true }
     : { level: index + 1, status: "待解锁", progress: 0, statuses: lockedStatuses, open: false });
@@ -1513,9 +1519,7 @@ fixedDirectoryList.addEventListener("click", (event) => {
 fixedCourseTrack.addEventListener("click", (event) => {
   const action = event.target.closest(".fixed-course-action");
   if (!action || action.disabled) return;
-  const card = action.closest(".fixed-course-card");
-  const [lc, lesson] = card.dataset.fixedCourse.split("-");
-  showToast(`${action.textContent}：LC${lc.padStart(2,"0")} Lesson ${lesson}`);
+  showToast(action.getAttribute("aria-label"));
 });
 window.fixedConsumptionPrototype = { isFixedConsumptionEligible, getFixedConsumptionSchedule, resolveFixedAnchor };
 
@@ -1945,14 +1949,18 @@ else if (window.location.hash === "#ledger") showLessonDetailTab("ledger");
 else if (initialRoutes[window.location.hash]) showPage(initialRoutes[window.location.hash], window.location.hash);
 else showPage(studyPage, "#study");
 
-// 仅演示链接直接展开异常所在的 Unit，不改变正常进入时的定位。
-if (location.hash === "#smart-system" && new URLSearchParams(location.search).get("preview") === "insufficient") {
+// 仅演示链接展开指定目录，不改变正常进入时的定位。
+const fixedPreview = new URLSearchParams(location.search).get("preview");
+if (location.hash === "#smart-system" && ["insufficient", "lessons"].includes(fixedPreview)) {
   setSmartSystemVersion("fixed");
   document.querySelector("#openFixedCourseDirectory").click();
-  const row = fixedDirectoryList.querySelector(".fixed-lc-group.is-insufficient");
+  const row = fixedDirectoryList.querySelector(fixedPreview === "lessons" ? ".fixed-lc-group" : ".fixed-lc-group.is-insufficient");
   const unit = row?.closest(".fixed-unit-group");
   if (unit) {
     if (!unit.classList.contains("is-open")) unit.querySelector(".fixed-unit-toggle").click();
+    if (fixedPreview === "lessons") {
+      unit.querySelectorAll('.fixed-lc-toggle[aria-expanded="false"]').forEach(button => button.click());
+    }
     requestAnimationFrame(() => unit.scrollIntoView({ block: "start", behavior: "instant" }));
   }
 }
