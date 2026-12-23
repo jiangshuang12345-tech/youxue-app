@@ -1374,6 +1374,10 @@ const fixedDirectoryList = document.querySelector("#fixedDirectoryList");
 const fixedAnchorTip = document.querySelector("#fixedAnchorTip");
 const fixedLCsPerLevel = 20;
 const fixedLessonsPerLC = 5;
+// LC 仅按 Unit 内位置展示；课程定位仍使用 Level 内的 LC 序号。
+function fixedLCLabel(lc) {
+  return lc % 2 === 1 ? "LC01" : "LC02";
+}
 // 展示序号跨 LC、Unit 和 Level 连续；定位和学习状态仍使用 LC 内课序。
 function fixedLessonNumber(level, lc, lesson) {
   return ((level - 1) * fixedLCsPerLevel + lc - 1) * fixedLessonsPerLC + lesson;
@@ -1426,8 +1430,8 @@ function renderFixedCourses() {
     const lesson = lessonIndex + 1;
     const action = status === "completed" ? "查看报告" : status === "ongoing" ? "继续学习" : status === "pending" ? "开始学习" : "尚未解锁";
     return `<article class="fixed-course-card ${status === "locked" ? "is-locked" : ""}" data-fixed-course="${lc}-${lesson}" data-status="${status}">
-      <span class="sr-only">LC ${String(lc).padStart(2,"0")} Lesson ${fixedLessonNumber(1, lc, lesson)}，${fixedStatusLabel(status)}</span>
-      <button class="fixed-course-action" type="button" aria-label="${action}：LC ${String(lc).padStart(2,"0")} Lesson ${fixedLessonNumber(1, lc, lesson)}" ${status === "locked" ? "disabled" : ""}></button>
+      <span class="sr-only">Unit ${Math.ceil(lc / 2)} ${fixedLCLabel(lc)} Lesson ${fixedLessonNumber(1, lc, lesson)}，${fixedStatusLabel(status)}</span>
+      <button class="fixed-course-action" type="button" aria-label="${action}：Unit ${Math.ceil(lc / 2)} ${fixedLCLabel(lc)} Lesson ${fixedLessonNumber(1, lc, lesson)}" ${status === "locked" ? "disabled" : ""}></button>
     </article>`;
   })).join("");
 }
@@ -1450,12 +1454,12 @@ function renderFixedDirectory() {
       const label = insufficient ? "课时不足，暂未解锁新课程" : lcLocked ? "未解锁" : completed === 5 ? "已完成" : "已解锁";
       const detail = insufficient ? "补足课时并扣课成功后解锁" : lcLocked ? "等待扣课时解锁" : `${completed}/5 Lesson 已完成`;
       return `<section class="fixed-lc-group ${lcLocked ? "is-locked" : ""} ${insufficient ? "is-insufficient" : ""} ${isOpen ? "is-open" : ""}" data-fixed-lc="${lc}">
-        <button class="fixed-lc-toggle" type="button" aria-expanded="${isOpen}"><b>LC${String(lc).padStart(2,"0")}</b><span><strong>${label}</strong><small>${detail}</small></span><i>›</i></button>
+        <button class="fixed-lc-toggle" type="button" aria-expanded="${isOpen}"><b>${fixedLCLabel(lc)}</b><span><strong>${label}</strong><small>${detail}</small></span><i>›</i></button>
         <div class="fixed-lesson-list">${lessons.map((status, lessonIndex) => `<button class="fixed-lesson-item ${level === 1 && lc === anchor.lc && lessonIndex + 1 === anchor.lesson ? "is-anchor" : ""}" type="button" data-fixed-target="${level}-${lc}-${lessonIndex + 1}" data-status="${status}" ${status === "locked" ? "disabled" : ""}><span>Lesson ${fixedLessonNumber(level, lc, lessonIndex + 1)}</span><em>${fixedStatusLabel(status)}</em></button>`).join("")}</div>
       </section>`;
     }).join("");
     return `<section class="fixed-unit-group ${locked ? "is-locked" : ""} ${isCurrentUnit ? "is-open is-current" : ""}" data-fixed-unit="${unit}">
-      <button class="fixed-unit-toggle" type="button" aria-expanded="${isCurrentUnit}"><span><b>Unit ${unit}</b><small>LC${String(lcStart + 1).padStart(2,"0")}–LC${String(lcStart + 2).padStart(2,"0")}</small></span><strong>${locked ? "未解锁" : `${unlockedLc}/2 LC · ${lessonCount}/10 Lesson`}</strong><i>›</i></button>
+      <button class="fixed-unit-toggle" type="button" aria-expanded="${isCurrentUnit}"><span><b>Unit ${unit}</b></span><strong>${locked ? "未解锁" : `${unlockedLc}/2 LC · ${lessonCount}/10 Lesson`}</strong><i>›</i></button>
       <div class="fixed-unit-content">${lcMarkup}</div>
     </section>`;
   }).join("");
@@ -1951,15 +1955,17 @@ else showPage(studyPage, "#study");
 
 // 仅演示链接展开指定目录，不改变正常进入时的定位。
 const fixedPreview = new URLSearchParams(location.search).get("preview");
-if (location.hash === "#smart-system" && ["insufficient", "lessons"].includes(fixedPreview)) {
+if (location.hash === "#smart-system" && ["insufficient", "lessons", "units"].includes(fixedPreview)) {
   setSmartSystemVersion("fixed");
   document.querySelector("#openFixedCourseDirectory").click();
-  const row = fixedDirectoryList.querySelector(fixedPreview === "lessons" ? ".fixed-lc-group" : ".fixed-lc-group.is-insufficient");
+  const row = fixedDirectoryList.querySelector(fixedPreview === "insufficient" ? ".fixed-lc-group.is-insufficient" : ".fixed-lc-group");
   const unit = row?.closest(".fixed-unit-group");
   if (unit) {
     if (!unit.classList.contains("is-open")) unit.querySelector(".fixed-unit-toggle").click();
     if (fixedPreview === "lessons") {
       unit.querySelectorAll('.fixed-lc-toggle[aria-expanded="false"]').forEach(button => button.click());
+    } else if (fixedPreview === "units") {
+      unit.nextElementSibling?.querySelector('.fixed-unit-toggle[aria-expanded="false"]')?.click();
     }
     requestAnimationFrame(() => unit.scrollIntoView({ block: "start", behavior: "instant" }));
   }
